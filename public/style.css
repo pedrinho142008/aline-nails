@@ -1293,3 +1293,13 @@ a:focus-visible,
 .service-duration {
   text-align: center;
 }
+
+
+/* Logo oficial Aline Rodrigues */
+.brand-logo {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
+}
