@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#21191c">
+<title>Painel administrativo | Polish & Glow</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css?v=20261214-1">
+</head>
+<body>
+
+<section class="login-screen" id="loginScreen">
+  <form class="login-card" id="loginForm">
+    <div class="login-logo">✿</div>
+    <span class="eyebrow">POLISH & GLOW</span>
+    <h1>Área administrativa</h1>
+    <p>Entre para gerenciar seu salão.</p>
+    <label>SENHA DE ACESSO</label>
+    <input type="password" id="password" placeholder="Digite sua senha" required>
+    <button class="primary full">ENTRAR NO PAINEL →</button>
+    <div class="error" id="loginError"></div>
+    <a class="back-site" href="/">← Voltar ao site</a>
+  </form>
+</section>
+
+<div class="app" id="app" hidden>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <span>✿</span>
+      <div><strong>Polish & Glow</strong><small>ADMINISTRAÇÃO</small></div>
+    </div>
+
+    <div class="menu-label">GERENCIAMENTO</div>
+    <button class="side-link active" data-page="dashboard"><span>▦</span> Visão geral</button>
+    <button class="side-link" data-page="home"><span>⌂</span> Página inicial</button>
+    <button class="side-link" data-page="services"><span>✿</span> Serviços e preços</button>
+    <button class="side-link" data-page="gallery"><span>▧</span> Galeria de fotos</button>
+    <button class="side-link" data-page="about"><span>♡</span> Sobre nós</button>
+    <button class="side-link" data-page="promo"><span>◇</span> Promoções</button>
+    <button class="side-link" data-page="reviews"><span>☆</span> Avaliações</button>
+    <button class="side-link" data-page="contact"><span>⌖</span> Contatos</button>
+    <button class="side-link" data-page="design"><span>◈</span> Aparência</button>
+
+    <div class="menu-label admin-menu-label">AGENDA</div>
+    <button class="side-link" data-page="appointments"><span>▤</span> Agendamentos</button>
+    <button class="side-link" data-page="availability"><span>▦</span> Disponibilidade</button>
+
+    <div class="sidebar-bottom">
+      <a href="/" target="_blank">↗ Visualizar site</a>
+      <button id="logout">⇥ Encerrar sessão</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <button id="mobileMenu" class="mobile-menu">☰</button>
+        <span class="eyebrow">PAINEL DE CONTROLE</span>
+        <h1 id="pageTitle">Visão geral</h1>
+      </div>
+      <div class="top-actions">
+        <span class="online"><i></i> Online</span>
+        <button class="save-button" id="saveAll">SALVAR ALTERAÇÕES</button>
+      </div>
+    </header>
+
+    <div class="notice" id="notice"></div>
+
+    <section class="page active" id="page-dashboard">
+      <div class="welcome">
+        <div>
+          <span class="eyebrow">BEM-VINDA DE VOLTA</span>
+          <h2>Seu espaço, suas regras.</h2>
+          <p>Gerencie tudo no seu site em um só lugar.</p>
+        </div>
+        <span class="welcome-icon">✿</span>
+      </div>
+
+      <div class="stats">
+        <article><span>Serviços cadastrados</span><strong id="statServices">0</strong><small>Itens disponíveis</small></article>
+        <article><span>Fotos na galeria</span><strong id="statGallery">0</strong><small>Trabalhos publicados</small></article>
+        <article><span>Avaliações</span><strong id="statReviews">0</strong><small>Depoimentos cadastrados</small></article>
+      </div>
+
+      <div class="panel">
+        <h2>Acesso rápido</h2>
+        <div class="quick-actions">
+          <button data-go="home">Editar página inicial →</button>
+          <button data-go="services">Alterar preços →</button>
+          <button data-go="gallery">Adicionar fotografias →</button>
+          <button data-go="contact">Atualizar WhatsApp →</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Como funciona?</h2>
+        <p>Escolha uma seção no menu lateral, faça as alterações e clique em salvar. As informações serão publicadas no site para todos os visitantes.</p>
+      </div>
+    </section>
+
+    <section class="page" id="page-home">
+      <div class="panel">
+        <div class="panel-heading"><div><h2>Banner principal</h2><p>Primeira impressão de quem visita seu site.</p></div></div>
+        <div class="form-grid">
+          <div class="field"><label>PEQUENO TÍTULO</label><input id="heroEyebrow"></div>
+          <div class="field"><label>BOTÃO</label><input id="heroButton"></div>
+          <div class="field full"><label>TÍTULO PRINCIPAL</label><input id="heroTitle"></div>
+          <div class="field full"><label>TÍTULO EM DESTAQUE</label><input id="heroHighlight"></div>
+          <div class="field full"><label>DESCRIÇÃO</label><textarea id="heroDescription"></textarea></div>
+        </div>
+        <div class="image-editor">
+          <div><strong>Imagem principal</strong><p>Fotografia que aparece no banner.</p></div>
+          <img id="heroPreview" alt="Prévia do banner">
+          <div class="image-actions"><input type="file" id="heroFile" accept="image/*"><input id="heroImage" placeholder="Endereço da imagem"><button class="secondary" data-upload="heroFile" data-target="heroImage">ENVIAR FOTO</button></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Identidade da marca</h2>
+        <div class="form-grid">
+          <div class="field"><label>NOME DO SALÃO</label><input id="brandName"></div>
+          <div class="field"><label>SUBTÍTULO</label><input id="brandSubtitle"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-services">
+      <div class="panel">
+        <div class="panel-heading"><div><h2>Serviços e preços</h2><p>Cadastre e organize seus procedimentos.</p></div><button class="primary" id="newService">+ NOVO SERVIÇO</button></div>
+        <div id="servicesList" class="managed-list"></div>
+      </div>
+      <div class="panel" id="serviceEditor" hidden>
+        <h2 id="serviceEditorTitle">Novo serviço</h2>
+        <input type="hidden" id="serviceId">
+        <div class="form-grid">
+          <div class="field"><label>NOME</label><input id="serviceName"></div>
+          <div class="field"><label>PREÇO (R$)</label><input id="servicePrice"></div>
+          <div class="field"><label>DURAÇÃO</label><input id="serviceDuration"></div>
+          <div class="field"><label>STATUS</label><select id="serviceActive"><option value="true">Publicado</option><option value="false">Oculto</option></select></div>
+          <div class="field full"><label>DESCRIÇÃO</label><textarea id="serviceDescription"></textarea></div>
+          <div class="field full"><label>IMAGEM (URL)</label><input id="serviceImage"></div>
+          <div class="field full"><label>ENVIAR FOTO</label><input type="file" id="serviceFile" accept="image/*"><button class="secondary" data-upload="serviceFile" data-target="serviceImage">ENVIAR FOTO</button></div>
+        </div>
+        <div class="editor-actions"><button class="primary" id="saveService">SALVAR SERVIÇO</button><button class="secondary" id="cancelService">CANCELAR</button></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-gallery">
+      <div class="panel">
+        <div class="panel-heading"><div><h2>Galeria de fotografias</h2><p>Mostre seus melhores trabalhos.</p></div><button class="primary" id="newPhoto">+ ADICIONAR FOTO</button></div>
+        <div class="gallery-admin" id="galleryAdmin"></div>
+      </div>
+      <div class="panel" id="photoEditor" hidden>
+        <h2>Adicionar fotografia</h2>
+        <input type="hidden" id="photoId">
+        <div class="form-grid">
+          <div class="field full"><label>NOME DO TRABALHO</label><input id="photoTitle"></div>
+          <div class="field full"><label>ENDEREÇO DA IMAGEM</label><input id="photoImage"></div>
+          <div class="field full"><label>ENVIAR FOTOGRAFIA</label><input type="file" id="photoFile" accept="image/*"><button class="secondary" data-upload="photoFile" data-target="photoImage">ENVIAR FOTO</button></div>
+        </div>
+        <div class="editor-actions"><button class="primary" id="savePhoto">SALVAR FOTO</button><button class="secondary" id="cancelPhoto">CANCELAR</button></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-about">
+      <div class="panel">
+        <h2>Sobre o salão</h2>
+        <div class="form-grid">
+          <div class="field"><label>PEQUENO TÍTULO</label><input id="aboutEyebrow"></div>
+          <div class="field"><label>TÍTULO</label><input id="aboutTitle"></div>
+          <div class="field full"><label>DESTAQUE</label><input id="aboutHighlight"></div>
+          <div class="field full"><label>DESCRIÇÃO</label><textarea id="aboutDescription"></textarea></div>
+          <div class="field full"><label>IMAGEM (URL)</label><input id="aboutImage"></div>
+          <div class="field full"><label>ENVIAR IMAGEM</label><input type="file" id="aboutFile" accept="image/*"><button class="secondary" data-upload="aboutFile" data-target="aboutImage">ENVIAR FOTO</button></div>
+        </div>
+        <img class="wide-preview" id="aboutPreview" alt="Prévia da imagem">
+      </div>
+    </section>
+
+    <section class="page" id="page-promo">
+      <div class="panel">
+        <h2>Banner promocional</h2>
+        <div class="field switch-field"><label>ATIVAR PROMOÇÃO</label><input type="checkbox" id="promoActive"></div>
+        <div class="form-grid">
+          <div class="field"><label>PEQUENO TÍTULO</label><input id="promoEyebrow"></div>
+          <div class="field"><label>TÍTULO</label><input id="promoTitle"></div>
+          <div class="field"><label>DESTAQUE</label><input id="promoHighlight"></div>
+          <div class="field"><label>DESCRIÇÃO</label><input id="promoDescription"></div>
+          <div class="field full"><label>IMAGEM DE FUNDO</label><input id="promoImage"></div>
+          <div class="field full"><label>ENVIAR IMAGEM</label><input type="file" id="promoFile" accept="image/*"><button class="secondary" data-upload="promoFile" data-target="promoImage">ENVIAR FOTO</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-reviews">
+      <div class="panel">
+        <div class="panel-heading"><div><h2>Avaliações de clientes</h2><p>Gerencie os depoimentos exibidos no site.</p></div><button class="primary" id="newReview">+ NOVA AVALIAÇÃO</button></div>
+        <div id="reviewsList" class="managed-list"></div>
+      </div>
+      <div class="panel" id="reviewEditor" hidden>
+        <h2>Editar avaliação</h2>
+        <input type="hidden" id="reviewId">
+        <div class="form-grid">
+          <div class="field"><label>NOME</label><input id="reviewName"></div>
+          <div class="field"><label>CIDADE</label><input id="reviewCity"></div>
+          <div class="field"><label>NOTA</label><select id="reviewRating"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></div>
+          <div class="field full"><label>DEPOIMENTO</label><textarea id="reviewText"></textarea></div>
+        </div>
+        <div class="editor-actions"><button class="primary" id="saveReview">SALVAR AVALIAÇÃO</button><button class="secondary" id="cancelReview">CANCELAR</button></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-contact">
+      <div class="panel">
+        <h2>Informações de contato</h2>
+        <div class="form-grid">
+          <div class="field full"><label>WHATSAPP COM DDI E DDD</label><input id="brandWhatsapp" placeholder="5584999999999"></div>
+          <div class="field"><label>TELEFONE EXIBIDO</label><input id="brandPhone"></div>
+          <div class="field"><label>ENDEREÇO</label><input id="brandAddress"></div>
+          <div class="field full"><label>HORÁRIO DE FUNCIONAMENTO</label><input id="brandHours"></div>
+          <div class="field"><label>INSTAGRAM</label><input id="brandInstagram"></div>
+          <div class="field"><label>FACEBOOK</label><input id="brandFacebook"></div>
+          <div class="field full"><label>TÍTULO DA CHAMADA FINAL</label><input id="contactTitle"></div>
+          <div class="field full"><label>DESCRIÇÃO</label><textarea id="contactDescription"></textarea></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Rodapé</h2>
+        <div class="field"><label>DESCRIÇÃO</label><textarea id="footerDescription"></textarea></div>
+        <div class="field"><label>DIREITOS AUTORAIS</label><input id="footerCopyright"></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-design">
+      <div class="panel">
+        <h2>Identidade visual</h2>
+        <p>Altere as cores principais do site.</p>
+        <div class="form-grid">
+          <div class="field"><label>COR PRINCIPAL</label><input type="color" id="brandPrimary"></div>
+          <div class="field"><label>FUNDO SUAVE</label><input type="color" id="brandBackground"></div>
+        </div>
+        <div class="design-preview" id="designPreview">
+          <span>PRÉVIA DO BOTÃO</span>
+          <strong>AGENDAR HORÁRIO →</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-appointments">
+      <div class="panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Solicitações de agendamento</h2>
+            <p>Confirme, recuse ou cancele os horários solicitados pelas clientes.</p>
+          </div>
+          <button class="secondary" id="refreshAppointments">ATUALIZAR</button>
+        </div>
+        <div class="appointment-filters">
+          <button class="appointment-filter active" data-status-filter="all">Todos</button>
+          <button class="appointment-filter" data-status-filter="pending">Pendentes</button>
+          <button class="appointment-filter" data-status-filter="confirmed">Confirmados</button>
+          <button class="appointment-filter" data-status-filter="finished">Encerrados</button>
+        </div>
+        <div id="appointmentsList" class="appointment-list">
+          <p class="empty-state">Carregando agendamentos...</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-availability">
+      <div class="panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Disponibilidade da agenda</h2>
+            <p>Selecione um dia para cadastrar os horários que as clientes poderão reservar.</p>
+          </div>
+          <button class="primary" id="saveSchedule">SALVAR AGENDA</button>
+        </div>
+
+        <div class="calendar-admin">
+          <div class="calendar-top">
+            <button class="secondary" id="previousMonth">‹</button>
+            <strong id="calendarMonth">Mês</strong>
+            <button class="secondary" id="nextMonth">›</button>
+          </div>
+          <div class="calendar-weekdays">
+            <span>DOM</span><span>SEG</span><span>TER</span><span>QUA</span>
+            <span>QUI</span><span>SEX</span><span>SÁB</span>
+          </div>
+          <div id="adminCalendarDays" class="calendar-days"></div>
+          <div class="calendar-legend">
+            <span><i class="legend-dot available"></i> Com horários</span>
+            <span><i class="legend-dot selected"></i> Selecionado</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-heading">
+          <div>
+            <h2 id="selectedDateTitle">Horários disponíveis</h2>
+            <p>Adicione os horários em que Aline poderá atender.</p>
+          </div>
+        </div>
+        <div class="add-time-row">
+          <input type="time" id="newAvailableTime" value="09:00">
+          <button class="primary" id="addAvailableTime">+ ADICIONAR</button>
+        </div>
+        <div id="selectedDateTimes" class="time-slots-admin"></div>
+        <p class="schedule-tip">Os horários com agendamentos pendentes ou confirmados não podem ser removidos.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="admin.js?v=20261214-1"></script>
+</body>
+</html>

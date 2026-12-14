@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#d35d83">
+<meta name="description" content="Manicure profissional, nail art e cuidados especiais.">
+<title>Polish & Glow | Nail Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261214-5">
+</head>
+<body>
+
+<div class="announcement">
+  <div>♡ CLEAN. SAFE. BEAUTIFUL.</div>
+</div>
+
+<header class="header">
+  <a href="#inicio" class="brand">
+    <span class="brand-symbol">✿</span>
+    <span class="brand-text">
+      <strong id="brandName">Polish & Glow</strong>
+      <small id="brandSubtitle">NAIL STUDIO</small>
+    </span>
+  </a>
+
+  <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu">
+    <span></span><span></span><span></span>
+  </button>
+
+  <nav class="navigation" id="navigation">
+    <a href="#inicio">HOME</a>
+    <a href="#servicos">SERVIÇOS</a>
+    <a href="#galeria">GALERIA</a>
+    <a href="#precos">PREÇOS</a>
+    <a href="#sobre">SOBRE NÓS</a>
+    <a href="#avaliacoes">AVALIAÇÕES</a>
+    <a href="#contato">CONTATO</a>
+    <a href="#" class="nav-book" id="navBook">AGENDAR</a>
+  </nav>
+</header>
+
+<main>
+<section class="hero" id="inicio">
+  <div class="hero-copy">
+    <span class="eyebrow" id="heroEyebrow">BEAUTY AT YOUR FINGERTIPS</span>
+    <h1><span id="heroTitle">Unhas impecáveis.</span><br><em id="heroHighlight">Toda vez.</em></h1>
+    <p id="heroDescription"></p>
+    <div class="hero-buttons">
+      <a class="button button-primary" id="heroBook" href="#">AGENDAR HORÁRIO <span>→</span></a>
+      <a class="button button-outline" href="#servicos">NOSSOS SERVIÇOS</a>
+    </div>
+    <div class="hero-benefits">
+      <span>♧ Ferramentas higienizadas</span>
+      <span>✿ Produtos premium</span>
+      <span>♡ Atendimento especial</span>
+    </div>
+  </div>
+  <div class="hero-photo" id="heroPhoto">
+    <div class="photo-note">
+      <span>NAIL STUDIO</span>
+      <strong>Beauty is in<br>every detail.</strong>
+    </div>
+  </div>
+</section>
+
+<section class="section services-section" id="servicos">
+  <div class="section-heading">
+    <span class="eyebrow">NOSSOS SERVIÇOS</span>
+    <h2>Nail Care, Perfected</h2>
+    <p>Um cuidado especial pensado para você.</p>
+  </div>
+  <div class="services-grid" id="servicesGrid"></div>
+</section>
+
+<section class="about-section" id="sobre">
+  <div class="about-photo" id="aboutPhoto"></div>
+  <div class="about-copy">
+    <span class="eyebrow" id="aboutEyebrow">ABOUT US</span>
+    <h2><span id="aboutTitle">Onde beleza encontra</span><br><em id="aboutHighlight">relaxamento.</em></h2>
+    <p id="aboutDescription"></p>
+    <div class="about-benefits">
+      <div><span>✿</span><strong>Higiene primeiro</strong><small>Protocolos de cuidado.</small></div>
+      <div><span>♧</span><strong>Produtos premium</strong><small>Qualidade em cada detalhe.</small></div>
+      <div><span>♡</span><strong>Profissionais</strong><small>Atendimento especial.</small></div>
+    </div>
+    <a class="button button-primary" href="#contato">CONHEÇA NOSSO ESPAÇO →</a>
+  </div>
+</section>
+
+<section class="promo-section" id="promoSection">
+  <div class="promo-content">
+    <span id="promoEyebrow">SPECIAL OFFER</span>
+    <h2 id="promoTitle">Oferta especial</h2>
+    <strong id="promoHighlight">20% OFF</strong>
+    <p id="promoDescription">Na sua primeira visita!</p>
+  </div>
+  <a href="#" class="button button-light" id="promoBook">AGENDAR AGORA →</a>
+</section>
+
+<section class="section gallery-section" id="galeria">
+  <div class="section-heading">
+    <span class="eyebrow">NAIL ART GALLERY</span>
+    <h2>Inspiration for Your Next Set</h2>
+    <p>Um pouco dos estilos que amamos.</p>
+  </div>
+  <div class="gallery-grid" id="galleryGrid"></div>
+  <div class="center-action">
+    <button class="button button-outline" id="moreGallery">VER GALERIA COMPLETA →</button>
+  </div>
+</section>
+
+<section class="section pricing-section" id="precos">
+  <div class="section-heading">
+    <span class="eyebrow">NOSSO MENU</span>
+    <h2>Serviços & Valores</h2>
+    <p>Preços demonstrativos em reais. Consulte os valores atualizados no agendamento.</p>
+  </div>
+  <div class="pricing-list" id="pricingList"></div>
+</section>
+
+
+
+<section class="contact-banner" id="contato">
+  <div class="contact-decoration">✿</div>
+  <div class="contact-copy">
+    <h2 id="contactTitle">Pronta para se cuidar?</h2>
+    <p id="contactDescription">Agende seu horário e venha viver uma experiência especial.</p>
+  </div>
+  <div class="contact-action">
+    <a href="#" class="button button-light" id="contactBook">AGENDAR MEU HORÁRIO →</a>
+    <span id="contactPhone"></span>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="footer-main">
+    <div class="footer-brand">
+      <a href="#inicio" class="brand">
+        <span class="brand-symbol">✿</span>
+        <span class="brand-text">
+          <strong id="footerBrand">Polish & Glow</strong>
+          <small>NAIL STUDIO</small>
+        </span>
+      </a>
+      <p id="footerDescription">Beleza, cuidado e sofisticação em cada detalhe.</p>
+      <div class="footer-social" id="footerSocial"></div>
+    </div>
+    <div class="footer-column">
+      <h3>LINKS RÁPIDOS</h3>
+      <a href="#inicio">Home</a>
+      <a href="#servicos">Serviços</a>
+      <a href="#galeria">Galeria</a>
+      <a href="#precos">Preços</a>
+      <a href="#sobre">Sobre nós</a>
+    </div>
+    <div class="footer-column">
+      <h3>SERVIÇOS</h3>
+      <a href="#servicos">Manicure</a>
+      <a href="#servicos">Pedicure</a>
+      <a href="#servicos">Esmaltação em gel</a>
+      <a href="#servicos">Nail Art</a>
+      <a href="#servicos">Alongamento</a>
+    </div>
+    <div class="footer-column">
+      <h3>CONTATO</h3>
+      <p id="footerPhone"></p>
+      <p id="footerAddress"></p>
+      <p id="footerHours"></p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span id="copyright">© 2026 Polish & Glow.</span>
+    <div><a href="#inicio">Voltar ao topo ↑</a><a href="/admin.html">Administração</a></div>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" aria-hidden="true">
+  <button class="lightbox-close" id="lightboxClose" aria-label="Fechar">×</button>
+  <button class="lightbox-prev" id="lightboxPrev" aria-label="Anterior">‹</button>
+  <img id="lightboxImage" alt="Fotografia ampliada">
+  <button class="lightbox-next" id="lightboxNext" aria-label="Próxima">›</button>
+  <span id="lightboxCaption"></span>
+</div>
+
+<a class="floating-instagram" id="floatingInstagram" href="#" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/>
+    <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/>
+    <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/>
+  </svg>
+</a>
+
+<a class="floating-whatsapp" id="floatingWhatsApp" href="#" target="_blank" aria-label="WhatsApp">
+  <svg viewBox="0 0 32 32" aria-hidden="true">
+    <path fill="currentColor" d="M16 3a13 13 0 0 0-11.1 19.8L3 29l6.4-1.7A13 13 0 1 0 16 3zm0 23.7a10.7 10.7 0 0 1-5.4-1.5l-.4-.2-3.8 1 1-3.7-.3-.4A10.7 10.7 0 1 1 16 26.7zm5.9-8c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2s-.8 1-1 1.2c-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.5-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6.3-.5c.1-.2 0-.4 0-.6-.1-.2-.7-1.7-1-2.3-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.6s1.1 3 1.2 3.2c.2.2 2.2 3.4 5.3 4.7.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.3.2-1.5-.1-.1-.3-.2-.6-.4z"/>
+  </svg>
+</a>
+
+<script src="app.js?v=20261214-5"></script>
+</body>
+</html>
