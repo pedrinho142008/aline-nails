@@ -13,9 +13,12 @@ const UPLOADS = path.join(PUBLIC, "uploads");
 
 const PORT = Number(process.env.PORT || 4000);
 const HOST = "0.0.0.0";
-const PASSWORD = "102030";
+const PASSWORD = process.env.ADMIN_PASSWORD || "102030";
+const TOKEN_SECRET = process.env.ADMIN_TOKEN_SECRET || "local-dev-only-change-this-secret";
 
-const sessions = new Set();
+if (process.env.VERCEL && !process.env.ADMIN_TOKEN_SECRET) {
+  throw new Error("ADMIN_TOKEN_SECRET não configurada.");
+}
 
 const mime = {
   ".html": "text/html; charset=utf-8",
@@ -198,6 +201,8 @@ const initialData = {
 };
 
 function ensureData() {
+  if (process.env.VERCEL) return;
+
   fs.mkdirSync(path.dirname(DATA), { recursive: true });
   fs.mkdirSync(UPLOADS, { recursive: true });
   if (!fs.existsSync(SCHEDULE)) fs.writeFileSync(SCHEDULE, JSON.stringify({ dates: {} }, null, 2));
@@ -211,12 +216,16 @@ function ensureData() {
 async function readData() {
   ensureData();
   const remote = await db.getSite();
-  return remote || JSON.parse(fs.readFileSync(DATA, "utf8"));
+  if (remote) return remote;
+  if (process.env.VERCEL) return initialData;
+  return JSON.parse(fs.readFileSync(DATA, "utf8"));
 }
 
 async function saveData(data) {
   await db.saveSite(data);
-  fs.writeFileSync(DATA, JSON.stringify(data, null, 2));
+  if (!process.env.VERCEL) {
+    fs.writeFileSync(DATA, JSON.stringify(data, null, 2));
+  }
 }
 
 function send(res, status, data, headers = {}) {
@@ -229,6 +238,16 @@ function send(res, status, data, headers = {}) {
 }
 
 function readBody(req, limit = 12 * 1024 * 1024) {
+  if (req.body !== undefined) {
+    try {
+      if (typeof req.body === "string") return Promise.resolve(JSON.parse(req.body || "{}"));
+      if (Buffer.isBuffer(req.body)) return Promise.resolve(JSON.parse(req.body.toString() || "{}"));
+      return Promise.resolve(req.body || {});
+    } catch {
+      return Promise.reject(new Error("JSON inválido."));
+    }
+  }
+
   return new Promise((resolve, reject) => {
     let body = "";
     let size = 0;
@@ -257,9 +276,48 @@ function readBody(req, limit = 12 * 1024 * 1024) {
   });
 }
 
+function createAdminToken() {
+  const payload = Buffer.from(JSON.stringify({
+    exp: Date.now() + 12 * 60 * 60 * 1000
+  })).toString("base64url");
+
+  const signature = crypto
+    .createHmac("sha256", TOKEN_SECRET)
+    .update(payload)
+    .digest("base64url");
+
+  return `${payload}.${signature}`;
+}
+
 function authorized(req) {
   const token = req.headers.authorization?.replace(/^Bearer\s+/i, "");
-  return Boolean(token && sessions.has(token));
+  if (!token) return false;
+
+  const parts = token.split(".");
+  if (parts.length !== 2) return false;
+
+  const [payload, signature] = parts;
+  const expected = crypto
+    .createHmac("sha256", TOKEN_SECRET)
+    .update(payload)
+    .digest();
+
+  let received;
+  try {
+    received = Buffer.from(signature, "base64url");
+  } catch {
+    return false;
+  }
+
+  if (received.length !== expected.length) return false;
+  if (!crypto.timingSafeEqual(received, expected)) return false;
+
+  try {
+    const data = JSON.parse(Buffer.from(payload, "base64url").toString());
+    return Number(data.exp) > Date.now();
+  } catch {
+    return false;
+  }
 }
 
 function authRequired(req, res) {
@@ -282,13 +340,17 @@ async function readJSONFile(file, fallback) {
 
   if (file === SCHEDULE) {
     const data = await db.getSchedule();
-    fs.writeFileSync(SCHEDULE, JSON.stringify(data, null, 2));
+    if (!process.env.VERCEL) {
+      fs.writeFileSync(SCHEDULE, JSON.stringify(data, null, 2));
+    }
     return data;
   }
 
   if (file === APPOINTMENTS) {
     const data = await db.getAppointments();
-    fs.writeFileSync(APPOINTMENTS, JSON.stringify(data, null, 2));
+    if (!process.env.VERCEL) {
+      fs.writeFileSync(APPOINTMENTS, JSON.stringify(data, null, 2));
+    }
     return data;
   }
 
@@ -306,12 +368,16 @@ async function writeJSONFile(file, data) {
     await db.saveAppointments(data);
   }
 
-  fs.writeFileSync(file, JSON.stringify(data, null, 2));
+  if (!process.env.VERCEL) {
+    fs.writeFileSync(file, JSON.stringify(data, null, 2));
+  }
 }
 
 async function writeOneAppointment(item, appointments) {
   await db.updateAppointment(item);
-  fs.writeFileSync(APPOINTMENTS, JSON.stringify(appointments, null, 2));
+  if (!process.env.VERCEL) {
+    fs.writeFileSync(APPOINTMENTS, JSON.stringify(appointments, null, 2));
+  }
 }
 
 function todayFortaleza() {
@@ -380,15 +446,11 @@ async function api(req, res, url) {
       return send(res, 401, { error: "Senha incorreta." });
     }
 
-    const token = crypto.randomBytes(32).toString("hex");
-    sessions.add(token);
-
+    const token = createAdminToken();
     return send(res, 200, { token });
   }
 
   if (url.pathname === "/api/logout" && req.method === "POST") {
-    const token = req.headers.authorization?.replace(/^Bearer\s+/i, "");
-    sessions.delete(token);
     return send(res, 200, { success: true });
   }
 
@@ -762,12 +824,16 @@ function serveStatic(req, res, url) {
   });
 }
 
-const server = http.createServer(async (req, res) => {
+async function handler(req, res) {
   const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
 
   try {
     if (url.pathname.startsWith("/api/")) {
       return await api(req, res, url);
+    }
+
+    if (process.env.VERCEL) {
+      return send(res, 404, { error: "Página não encontrada." });
     }
 
     return serveStatic(req, res, url);
@@ -777,17 +843,22 @@ const server = http.createServer(async (req, res) => {
       send(res, 500, { error: error.message || "Erro interno." });
     }
   }
-});
+}
 
-ensureData();
+if (require.main === module) {
+  ensureData();
 
-server.listen(PORT, HOST, () => {
-  console.log("");
-  console.log("==================================");
-  console.log("       POLISH & GLOW ONLINE");
-  console.log("==================================");
-  console.log(`Site:   http://127.0.0.1:${PORT}`);
-  console.log(`Admin:  http://127.0.0.1:${PORT}/admin.html`);
-  console.log("==================================");
-  console.log("");
-});
+  const server = http.createServer(handler);
+  server.listen(PORT, HOST, () => {
+    console.log("");
+    console.log("==================================");
+    console.log("       POLISH & GLOW ONLINE");
+    console.log("==================================");
+    console.log(`Site:   http://127.0.0.1:${PORT}`);
+    console.log(`Admin:  http://127.0.0.1:${PORT}/admin.html`);
+    console.log("==================================");
+    console.log("");
+  });
+}
+
+module.exports = handler;

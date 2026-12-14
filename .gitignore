@@ -7,3 +7,4 @@ data/
 *.backup*
 *.bak
 .DS_Store
+backups/

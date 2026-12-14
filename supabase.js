@@ -2,20 +2,17 @@ const fs = require("fs");
 const path = require("path");
 
 const envFile = path.join(__dirname, ".env");
-
-if (!fs.existsSync(envFile)) {
-  throw new Error("Arquivo .env não encontrado.");
-}
-
 const env = {};
 
-for (const line of fs.readFileSync(envFile, "utf8").split(/\r?\n/)) {
-  const i = line.indexOf("=");
-  if (i > 0) env[line.slice(0, i)] = line.slice(i + 1).trim();
+if (fs.existsSync(envFile)) {
+  for (const line of fs.readFileSync(envFile, "utf8").split(/\r?\n/)) {
+    const i = line.indexOf("=");
+    if (i > 0) env[line.slice(0, i)] = line.slice(i + 1).trim();
+  }
 }
 
-const BASE = env.SUPABASE_URL;
-const KEY = env.SUPABASE_SECRET_KEY;
+const BASE = process.env.SUPABASE_URL || env.SUPABASE_URL;
+const KEY = process.env.SUPABASE_SECRET_KEY || env.SUPABASE_SECRET_KEY;
 
 if (!BASE || !KEY?.startsWith("sb_secret_")) {
   throw new Error("Configuração do Supabase inválida.");
