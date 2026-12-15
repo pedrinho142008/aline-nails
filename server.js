@@ -670,6 +670,72 @@ async function api(req, res, url) {
     return send(res, 200, { success: true });
   }
 
+
+  if (url.pathname === "/api/admin/appointments/manual" && req.method === "POST") {
+    if (!authRequired(req, res)) return;
+
+    const body = await readBody(req, 10000);
+    const name = String(body.name || "").trim().slice(0, 100);
+    const whatsapp = String(body.whatsapp || "").replace(/\D/g, "").slice(0, 20);
+    const serviceId = String(body.serviceId || "");
+    const date = String(body.date || "");
+    const time = String(body.time || "");
+
+    if (name.length < 2) return send(res, 400, { error: "Informe o nome da cliente." });
+    if (whatsapp.length < 10) return send(res, 400, { error: "Informe um WhatsApp válido com DDD." });
+    if (!validDate(date) || date < todayFortaleza()) {
+      return send(res, 400, { error: "Escolha uma data válida." });
+    }
+    if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)) {
+      return send(res, 400, { error: "Horário inválido." });
+    }
+
+    const site = await readData();
+    const service = (site.services || []).find(item =>
+      item.id === serviceId && item.active !== false
+    );
+    if (!service) return send(res, 400, { error: "Serviço indisponível." });
+
+    const schedule = await readJSONFile(SCHEDULE, { dates: {} });
+    if (!(schedule.dates?.[date] || []).includes(time)) {
+      return send(res, 409, { error: "Esse horário não está cadastrado na agenda." });
+    }
+
+    const appointments = await readJSONFile(APPOINTMENTS, []);
+    if (busySlot(appointments, date, time)) {
+      return send(res, 409, { error: "Esse horário já possui um agendamento ativo." });
+    }
+
+    const now = new Date().toISOString();
+    const token = crypto.randomBytes(32).toString("hex");
+
+    const appointment = {
+      id: crypto.randomUUID(),
+      name,
+      whatsapp,
+      serviceId,
+      serviceName: service.name,
+      servicePrice: String(service.price || ""),
+      date,
+      time,
+      status: "confirmed",
+      createdAt: now,
+      updatedAt: now,
+      tokenHash: crypto.createHash("sha256").update(token).digest("hex"),
+      history: [
+        { status: "confirmed", at: now, by: "admin_manual" },
+        { action: "price_snapshot", servicePrice: String(service.price || ""), at: now }
+      ]
+    };
+
+    await db.insertAppointment(appointment);
+
+    return send(res, 201, {
+      success: true,
+      message: "Agendamento manual cadastrado e confirmado."
+    });
+  }
+
   if (url.pathname === "/api/admin/appointments" && req.method === "GET") {
     if (!authRequired(req, res)) return;
     const appointments = (await readJSONFile(APPOINTMENTS, []))

@@ -463,3 +463,184 @@ button:focus:not(:focus-visible) {
   width: 100%;
   margin-top: 12px;
 }
+
+
+/* Cadastro manual de agendamentos */
+.manual-appointment-panel{
+  margin:18px 0;
+  padding:20px;
+  border:1px solid var(--line);
+  background:#fff9fb;
+}
+.manual-appointment-panel[hidden]{display:none}
+.manual-appointment-heading{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:18px;
+}
+.manual-appointment-heading h3{
+  margin:0;
+  font-size:16px;
+}
+.manual-appointment-heading p{
+  margin:5px 0 0;
+  color:var(--muted);
+  font-size:11px;
+}
+.manual-appointment-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+}
+.manual-appointment-grid .field{
+  min-width:0;
+}
+.manual-appointment-grid input,
+.manual-appointment-grid select{
+  width:100%;
+  min-width:0;
+}
+.manual-appointment-actions{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-top:18px;
+}
+.manual-appointment-actions small{
+  color:var(--muted);
+  font-size:10px;
+}
+@media(max-width:600px){
+  .manual-appointment-grid{grid-template-columns:1fr}
+  .manual-appointment-heading{align-items:center}
+}
+
+/* Layout definitivo dos botões de agendamentos */
+#page-appointments .panel-heading {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 14px !important;
+}
+
+#page-appointments .panel-heading-actions {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  width: 100% !important;
+}
+
+#page-appointments .panel-heading-actions button {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  white-space: normal !important;
+  margin: 0 !important;
+  padding: 12px 8px !important;
+  font-size: 10px !important;
+}
+
+#page-appointments #openManualAppointment {
+  grid-column: 1 / -1 !important;
+}
+
+/* Card de agendamento manual */
+#manualAppointmentPanel {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 22px 0;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff9fb;
+  overflow: hidden;
+}
+
+#manualAppointmentPanel *,
+#manualAppointmentPanel *::before,
+#manualAppointmentPanel *::after {
+  box-sizing: border-box;
+}
+
+#manualAppointmentPanel .manual-appointment-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+#manualAppointmentPanel .manual-appointment-heading h3 {
+  font-size: 19px;
+  line-height: 1.3;
+}
+
+#manualAppointmentPanel .manual-appointment-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 20px;
+}
+
+#manualAppointmentPanel .field {
+  min-width: 0;
+}
+
+#manualAppointmentPanel .field label {
+  display: block;
+  margin-bottom: 8px;
+}
+
+#manualAppointmentPanel input,
+#manualAppointmentPanel select {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: 46px;
+  border-radius: 7px;
+}
+
+#manualAppointmentPanel .manual-appointment-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+#manualAppointmentPanel #saveManualAppointment {
+  width: 100%;
+  min-height: 48px;
+}
+
+#manualAppointmentPanel #manualAppointmentHint {
+  line-height: 1.6;
+}
+
+@media(max-width:600px) {
+  #manualAppointmentPanel {
+    padding: 16px;
+    margin: 16px 0;
+  }
+
+  #manualAppointmentPanel .manual-appointment-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  #manualAppointmentPanel .manual-appointment-heading {
+    align-items: center;
+  }
+
+  #manualAppointmentPanel .manual-appointment-heading h3 {
+    font-size: 16px;
+  }
+
+  #manualAppointmentPanel .manual-appointment-heading button {
+    flex-shrink: 0;
+  }
+}

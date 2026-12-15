@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#21191c">
 <title>Painel administrativo</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="admin.css?v=20261214-21-finalizados">
+<link rel="stylesheet" href="admin.css?v=20261215-23-card">
 </head>
 <body>
 
@@ -279,10 +279,53 @@
             <p>Confirme, recuse ou cancele os horários solicitados pelas clientes.</p>
           </div>
           <div class="panel-heading-actions">
+            <button class="primary" id="openManualAppointment">+ NOVO AGENDAMENTO</button>
             <button class="secondary" id="clearAppointmentsView">LIMPAR VISUALIZAÇÃO</button>
             <button class="secondary" id="refreshAppointments">ATUALIZAR</button>
           </div>
         </div>
+        <div class="manual-appointment-panel" id="manualAppointmentPanel" hidden>
+          <div class="manual-appointment-heading">
+            <div>
+              <h3>Novo agendamento manual</h3>
+              <p>O horário será confirmado automaticamente.</p>
+            </div>
+            <button type="button" class="secondary" id="closeManualAppointment">FECHAR</button>
+          </div>
+          <form id="manualAppointmentForm">
+            <div class="manual-appointment-grid">
+              <div class="field">
+                <label for="manualName">NOME DA CLIENTE</label>
+                <input id="manualName" maxlength="100" required placeholder="Nome completo">
+              </div>
+              <div class="field">
+                <label for="manualWhatsapp">WHATSAPP COM DDD</label>
+                <input id="manualWhatsapp" type="tel" maxlength="20" required placeholder="84999999999">
+              </div>
+              <div class="field">
+                <label for="manualService">SERVIÇO</label>
+                <select id="manualService" required>
+                  <option value="">Escolha um serviço</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="manualDate">DATA</label>
+                <input id="manualDate" type="date" required>
+              </div>
+              <div class="field">
+                <label for="manualTime">HORÁRIO DISPONÍVEL</label>
+                <select id="manualTime" required>
+                  <option value="">Escolha primeiro a data</option>
+                </select>
+              </div>
+            </div>
+            <div class="manual-appointment-actions">
+              <button type="submit" class="primary" id="saveManualAppointment">CADASTRAR AGENDAMENTO</button>
+              <small id="manualAppointmentHint">Selecione uma data para consultar os horários livres.</small>
+            </div>
+          </form>
+        </div>
+
         <div class="appointment-filters">
           <button class="appointment-filter active" data-status-filter="all">Todos</button>
           <button class="appointment-filter" data-status-filter="pending">Pendentes</button>

@@ -1256,6 +1256,97 @@ Aline Rodrigues | Nail Design`;
  }
 }
 
+
+function renderManualAppointmentTimes(){
+ const date=$("manualDate").value;
+ const select=$("manualTime");
+ const available=adminSchedule.dates?.[date]||[];
+
+ const busy=adminAppointments
+  .filter(item=>item.date===date && ["pending","confirmed"].includes(String(item.status||"").toLowerCase()))
+  .map(item=>item.time);
+
+ const free=available.filter(time=>!busy.includes(time)).sort();
+
+ select.innerHTML=free.length
+  ? '<option value="">Escolha um horário</option>'+free.map(time=>`<option value="${escapeHTML(time)}">${escapeHTML(time)}</option>`).join("")
+  : '<option value="">Nenhum horário livre nesta data</option>';
+
+ $("manualAppointmentHint").textContent=free.length
+  ? `${free.length} horário(s) disponível(is). O agendamento será confirmado.`
+  : "Não há horários livres cadastrados para esta data.";
+}
+
+function openManualAppointment(){
+ const panel=$("manualAppointmentPanel");
+ const today=localDateString(new Date());
+
+ $("manualDate").min=today;
+ $("manualDate").value=today;
+
+ const services=site.services.filter(service=>service.active!==false);
+ $("manualService").innerHTML=
+  '<option value="">Escolha um serviço</option>'+
+  services.map(service=>`<option value="${escapeHTML(service.id)}">${escapeHTML(service.name)} · R$ ${escapeHTML(service.price||"0")}</option>`).join("");
+
+ renderManualAppointmentTimes();
+ panel.hidden=false;
+ panel.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+$("openManualAppointment").addEventListener("click",openManualAppointment);
+$("closeManualAppointment").addEventListener("click",()=>{
+ $("manualAppointmentPanel").hidden=true;
+});
+
+$("manualDate").addEventListener("change",renderManualAppointmentTimes);
+
+$("manualAppointmentForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+
+ const button=$("saveManualAppointment");
+ const payload={
+  name:$("manualName").value.trim(),
+  whatsapp:$("manualWhatsapp").value.trim(),
+  serviceId:$("manualService").value,
+  date:$("manualDate").value,
+  time:$("manualTime").value
+ };
+
+ if(!payload.serviceId || !payload.date || !payload.time){
+  notify("Preencha todos os campos e escolha um horário livre.",true);
+  return;
+ }
+
+ button.disabled=true;
+ button.textContent="CADASTRANDO...";
+
+ try{
+  await api("/api/admin/appointments/manual",{
+   method:"POST",
+   body:JSON.stringify(payload)
+  });
+
+  $("manualAppointmentForm").reset();
+  $("manualAppointmentPanel").hidden=true;
+  clearedAppointmentViews.clear();
+  appointmentFilter="all";
+  document.querySelectorAll("[data-status-filter]").forEach(item=>{
+   item.classList.toggle("active",item.dataset.statusFilter==="all");
+  });
+
+  await loadAdminAppointments();
+  notify("Agendamento cadastrado e confirmado!");
+ }catch(error){
+  notify(error.message,true);
+  await loadAdminAppointments().catch(()=>{});
+  renderManualAppointmentTimes();
+ }finally{
+  button.disabled=false;
+  button.textContent="CADASTRAR AGENDAMENTO";
+ }
+});
+
 // Eventos das telas novas
 $("clearAppointmentsView").addEventListener("click",()=>{
  if(!confirm("Limpar apenas a visualização da categoria selecionada? Os agendamentos continuarão salvos."))return;
