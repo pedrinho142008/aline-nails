@@ -1,7 +1,11 @@
 const $=id=>document.getElementById(id);
 
 let site={};
-let token=sessionStorage.getItem("nail_admin_token")||"";
+let token=localStorage.getItem("nail_admin_token")||sessionStorage.getItem("nail_admin_token")||"";
+if(token){
+ localStorage.setItem("nail_admin_token",token);
+ sessionStorage.removeItem("nail_admin_token");
+}
 let toastTimer;
 let financeMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
 let selectedFinanceDate=localDateString(new Date());
@@ -64,11 +68,12 @@ async function login(password){
  if(!response.ok) throw new Error(data.error||"Falha no login.");
 
  token=data.token;
- sessionStorage.setItem("nail_admin_token",token);
+ localStorage.setItem("nail_admin_token",token);
  await startApp();
 }
 
 function logout(){
+ localStorage.removeItem("nail_admin_token");
  sessionStorage.removeItem("nail_admin_token");
  token="";
  $("app").hidden=true;
@@ -602,6 +607,54 @@ function renderAppointmentStats(){
  if(closedNode)closedNode.textContent=closed;
 }
 
+
+function normalizeWhatsAppPhone(value){
+ let phone=String(value||"").replace(/\D/g,"");
+
+ if(phone.startsWith("00")) phone=phone.slice(2);
+
+ // Remove zero de operadora antes do DDD.
+ if(phone.startsWith("0") && (phone.length===11 || phone.length===12)){
+  phone=phone.slice(1);
+ }
+
+ // Número brasileiro já com código do país.
+ if(phone.startsWith("55") && (phone.length===12 || phone.length===13)){
+  return phone;
+ }
+
+ // Número nacional com DDD.
+ if(phone.length===10 || phone.length===11){
+  return "55"+phone;
+ }
+
+ return "";
+}
+
+function appointmentWhatsAppMessage(item){
+ const date=item.date
+  ?new Date(item.date+"T12:00:00").toLocaleDateString("pt-BR")
+  :"Data não informada";
+
+ return `Olá, ${item.name}! 💗
+
+Seu agendamento está confirmado!
+
+💅 Serviço: ${item.serviceName||"Serviço"}
+📅 Data: ${date}
+🕒 Horário: ${item.time}
+
+Aguardamos você! 🥰
+Aline Rodrigues | Nail Design`;
+}
+
+function appointmentWhatsAppUrl(item){
+ const phone=normalizeWhatsAppPhone(item.whatsapp);
+ if(!phone)return "";
+
+ return `https://wa.me/${phone}?text=${encodeURIComponent(appointmentWhatsAppMessage(item))}`;
+}
+
 function renderAdminAppointments(){
  const container=$("appointmentsList");
  if(!container)return;
@@ -639,7 +692,7 @@ function renderAdminAppointments(){
    actions.push(`<button type="button" class="admin-action confirm" data-appt-action="completed" data-appt-id="${escapeHTML(item.id)}">FINALIZAR SERVIÇO</button>`);
   }
 
-  const phone=String(item.whatsapp||"").replace(/\D/g,"");
+  const whatsappUrl=appointmentWhatsAppUrl(item);
   return `
    <article class="appointment-card">
     <div class="appointment-card-top">
@@ -657,7 +710,7 @@ function renderAdminAppointments(){
     <div class="appointment-card-bottom">
      <small>Solicitado em ${item.createdAt?new Date(item.createdAt).toLocaleString("pt-BR"):"-"}</small>
      <div class="appointment-actions">
-      ${phone?`<a class="admin-action whatsapp" href="https://wa.me/${phone}" target="_blank" rel="noopener">WHATSAPP</a>`:""}
+      ${whatsappUrl?`<a class="admin-action whatsapp" href="${escapeHTML(whatsappUrl)}" target="_blank" rel="noopener">WHATSAPP</a>`:""}
       ${actions.join("")}
      </div>
     </div>
@@ -1209,7 +1262,7 @@ async function changeAppointmentStatus(id,status){
   await loadAdminSchedule();
 
   if(status==="confirmed"){
-   let phone=String(item.whatsapp||"").replace(/\D/g,"");
+   let phone=normalizeWhatsAppPhone(item.whatsapp);
 
    if(phone.length===10||phone.length===11){
     phone="55"+phone;
@@ -1659,6 +1712,7 @@ async function init(){
  try{
   await startApp();
  }catch(error){
+  localStorage.removeItem("nail_admin_token");
   sessionStorage.removeItem("nail_admin_token");
   token="";
   $("loginError").textContent="Entre novamente para continuar.";
