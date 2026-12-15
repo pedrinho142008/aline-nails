@@ -278,7 +278,7 @@ function readBody(req, limit = 12 * 1024 * 1024) {
 
 function createAdminToken() {
   const payload = Buffer.from(JSON.stringify({
-    exp: Date.now() + 12 * 60 * 60 * 1000
+    exp: Date.now() + 30 * 24 * 60 * 60 * 1000
   })).toString("base64url");
 
   const signature = crypto
@@ -745,6 +745,31 @@ async function api(req, res, url) {
   }
 
   const adminAppointmentMatch = url.pathname.match(/^\/api\/admin\/appointments\/([a-f0-9-]+)$/i);
+  if (adminAppointmentMatch && req.method === "DELETE") {
+    if (!authRequired(req, res)) return;
+
+    const appointments = await readJSONFile(APPOINTMENTS, []);
+    const index = appointments.findIndex(
+      entry => String(entry.id) === String(adminAppointmentMatch[1])
+    );
+
+    if (index < 0) {
+      return send(res, 404, { error: "Agendamento não encontrado." });
+    }
+
+    await db.deleteAppointment(adminAppointmentMatch[1]);
+    appointments.splice(index, 1);
+
+    if (!process.env.VERCEL) {
+      fs.writeFileSync(APPOINTMENTS, JSON.stringify(appointments, null, 2));
+    }
+
+    return send(res, 200, {
+      success: true,
+      message: "Agendamento excluído."
+    });
+  }
+
   if (adminAppointmentMatch && req.method === "PATCH") {
     if (!authRequired(req, res)) return;
     const body = await readBody(req, 10000);

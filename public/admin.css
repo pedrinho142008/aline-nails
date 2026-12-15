@@ -644,3 +644,14 @@ button:focus:not(:focus-visible) {
     flex-shrink: 0;
   }
 }
+
+
+/* Botão de exclusão dos agendamentos */
+.admin-action.delete{
+ background:#fff0f3;
+ border-color:#f0c8d2;
+ color:#b12e50;
+}
+.admin-action.delete:hover{
+ background:#fbe0e7;
+}

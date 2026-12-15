@@ -692,6 +692,8 @@ function renderAdminAppointments(){
    actions.push(`<button type="button" class="admin-action confirm" data-appt-action="completed" data-appt-id="${escapeHTML(item.id)}">FINALIZAR SERVIÇO</button>`);
   }
 
+  actions.push(`<button type="button" class="admin-action delete" data-appt-delete="${escapeHTML(item.id)}">EXCLUIR</button>`);
+
   const whatsappUrl=appointmentWhatsAppUrl(item);
   return `
    <article class="appointment-card">
@@ -1187,6 +1189,47 @@ function showCompletionModal(item){
  });
 }
 
+async function deleteAppointment(id){
+ const item=adminAppointments.find(
+  a=>String(a.id)===String(id)
+ );
+
+ if(!item){
+  notify("Agendamento não encontrado. Atualize a lista.",true);
+  return;
+ }
+
+ const message=item.status==="completed"
+  ?`Deseja excluir definitivamente o atendimento de ${item.name}?\n\nO registro também será removido do histórico financeiro.`
+  :`Deseja excluir definitivamente o agendamento de ${item.name}?`;
+
+ if(!confirm(message))return;
+
+ try{
+  await api(`/api/admin/appointments/${encodeURIComponent(id)}`,{
+   method:"DELETE"
+  });
+
+  adminAppointments=adminAppointments.filter(
+   a=>String(a.id)!==String(id)
+  );
+
+  renderAdminAppointments();
+  renderAppointmentStats();
+  renderFinance();
+
+  try{
+   await loadAdminSchedule();
+  }catch(error){
+   console.warn("Não foi possível atualizar a agenda:",error);
+  }
+
+  notify("Agendamento excluído com sucesso.");
+ }catch(error){
+  notify(error.message||"Não foi possível excluir o agendamento.",true);
+ }
+}
+
 async function changeAppointmentStatus(id,status){
  const labels={
   confirmed:"confirmar",
@@ -1437,10 +1480,15 @@ document.addEventListener("click",event=>{
  const target=event.target;
  if(!target || typeof target.closest!=="function")return;
 
- const button=target.closest("#appointmentsList [data-appt-action]");
+ const button=target.closest("#appointmentsList [data-appt-action], #appointmentsList [data-appt-delete]");
  if(!button)return;
 
  event.preventDefault();
+
+ if(button.dataset.apptDelete){
+  deleteAppointment(button.dataset.apptDelete);
+  return;
+ }
 
  const id=button.dataset.apptId;
  const status=button.dataset.apptAction;

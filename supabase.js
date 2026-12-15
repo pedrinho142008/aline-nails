@@ -202,6 +202,18 @@ async function updateAppointment(item) {
 }
 
 
+async function deleteAppointment(id) {
+  await request(
+    "appointments",
+    `?id=eq.${encodeURIComponent(id)}`,
+    {
+      method: "DELETE",
+      headers: { Prefer: "return=minimal" }
+    }
+  );
+}
+
+
 async function uploadImage(filename, buffer, contentType) {
   const response = await fetch(
     `${BASE}/storage/v1/object/site-images/${encodeURIComponent(filename)}`,
@@ -235,5 +247,6 @@ module.exports = {
   insertAppointment,
   saveAppointments,
   updateAppointment,
+  deleteAppointment,
   uploadImage
 };
