@@ -1220,6 +1220,7 @@ async function deleteAppointment(id){
 
   try{
    await loadAdminSchedule();
+ await loadRaffle();
   }catch(error){
    console.warn("Não foi possível atualizar a agenda:",error);
   }
@@ -1670,7 +1671,8 @@ function showPage(name){
   design:"Aparência",
   appointments:"Agendamentos",
   availability:"Disponibilidade",
-  finance:"Financeiro"
+  finance:"Financeiro",
+  raffle:"Sorteio"
  };
 
  $("pageTitle").textContent=titles[name];
@@ -1723,6 +1725,247 @@ $("logout").addEventListener("click",async()=>{
  }catch{}
  logout();
 });
+
+
+let adminRaffle = {
+ prize: "",
+ participants: [],
+ winner: null
+};
+
+let selectedRaffleNumber = null;
+
+function raffleParticipant(number) {
+ return (adminRaffle.participants || []).find(
+  item => Number(item.number) === Number(number)
+ );
+}
+
+function renderRaffle() {
+ const grid = $("raffleNumbers");
+ if (!grid) return;
+
+ const participants = adminRaffle.participants || [];
+ $("rafflePrize").value = adminRaffle.prize || "";
+ $("raffleCounter").textContent = `${participants.length}/100 ocupados`;
+
+ grid.innerHTML = Array.from({length:100}, (_, index) => {
+  const number = index + 1;
+  const participant = raffleParticipant(number);
+  const isWinner = Number(adminRaffle.winner?.number) === number;
+
+  const classes = [
+   "raffle-number",
+   participant ? "taken" : "free",
+   isWinner ? "winner" : "",
+   selectedRaffleNumber === number ? "selected" : ""
+  ].filter(Boolean).join(" ");
+
+  const title = participant
+   ? `${participant.name} | ${participant.whatsapp}`
+   : `Número ${String(number).padStart(2,"0")} disponível`;
+
+  return `<button type="button"
+   class="${classes}"
+   data-raffle-number="${number}"
+   title="${escapeHTML(title)}"
+   ${adminRaffle.winner ? "disabled" : ""}>${String(number).padStart(2,"0")}</button>`;
+ }).join("");
+
+ const winner = adminRaffle.winner;
+
+ $("raffleWinner").className = winner
+  ? "raffle-winner"
+  : "raffle-winner empty-state";
+
+ $("raffleWinner").innerHTML = winner
+  ? `<span>🏆 NÚMERO ${String(winner.number).padStart(2,"0")}</span>
+     <strong>${escapeHTML(winner.name)}</strong>
+     <small>${escapeHTML(winner.whatsapp)}</small>
+     <b>Prêmio: ${escapeHTML(adminRaffle.prize)}</b>`
+  : "O resultado aparecerá aqui após o sorteio.";
+
+ $("drawRaffleWinner").disabled =
+  Boolean(winner) || !participants.length || !adminRaffle.prize;
+
+ $("saveRafflePrize").disabled = Boolean(winner);
+ $("raffleParticipantName").disabled = Boolean(winner);
+ $("raffleParticipantPhone").disabled = Boolean(winner);
+
+ $("saveRaffleParticipant").disabled =
+  Boolean(winner) || selectedRaffleNumber === null;
+
+ $("removeRaffleParticipant").disabled =
+  Boolean(winner) || selectedRaffleNumber === null ||
+  !raffleParticipant(selectedRaffleNumber);
+}
+
+function selectRaffleNumber(number) {
+ selectedRaffleNumber = Number(number);
+ const participant = raffleParticipant(number);
+
+ $("raffleSelectedTitle").textContent =
+  `Número ${String(number).padStart(2,"0")}`;
+
+ $("raffleParticipantName").value = participant?.name || "";
+ $("raffleParticipantPhone").value = participant?.whatsapp || "";
+
+ $("raffleParticipantHint").textContent = participant
+  ? `O número está ocupado por ${participant.name}. Você pode atualizar os dados ou liberar o número.`
+  : "Número disponível. Preencha os dados para reservá-lo.";
+
+ $("saveRaffleParticipant").textContent = participant
+  ? "ATUALIZAR PARTICIPANTE"
+  : "CADASTRAR NÚMERO";
+
+ renderRaffle();
+}
+
+async function loadRaffle() {
+ adminRaffle = await api("/api/admin/raffle");
+ renderRaffle();
+}
+
+async function saveRaffleState() {
+ const result = await api("/api/admin/raffle", {
+  method: "PUT",
+  body: JSON.stringify({
+   prize: $("rafflePrize").value.trim(),
+   participants: adminRaffle.participants || []
+  })
+ });
+
+ adminRaffle = result.raffle;
+ renderRaffle();
+}
+
+function initRaffleEvents() {
+ $("raffleNumbers").addEventListener("click", event => {
+  const button = event.target.closest("[data-raffle-number]");
+  if (!button || adminRaffle.winner) return;
+  selectRaffleNumber(Number(button.dataset.raffleNumber));
+ });
+
+ $("saveRafflePrize").addEventListener("click", async () => {
+  try {
+   await saveRaffleState();
+   notify("Prêmio salvo com sucesso.");
+  } catch (error) {
+   notify(error.message, true);
+  }
+ });
+
+ $("saveRaffleParticipant").addEventListener("click", async () => {
+  const name = $("raffleParticipantName").value.trim();
+  const whatsapp = $("raffleParticipantPhone").value.replace(/\D/g, "");
+
+  if (selectedRaffleNumber === null) {
+   return notify("Selecione um número.", true);
+  }
+
+  if (name.length < 2) {
+   return notify("Informe o nome da participante.", true);
+  }
+
+  if (whatsapp.length < 10) {
+   return notify("Informe um WhatsApp válido com DDD.", true);
+  }
+
+  const next = (adminRaffle.participants || []).filter(
+   item => Number(item.number) !== selectedRaffleNumber
+  );
+
+  next.push({
+   number: selectedRaffleNumber,
+   name,
+   whatsapp
+  });
+
+  adminRaffle.participants = next;
+
+  try {
+   await saveRaffleState();
+   selectRaffleNumber(selectedRaffleNumber);
+   notify("Participante cadastrada.");
+  } catch (error) {
+   notify(error.message, true);
+  }
+ });
+
+ $("removeRaffleParticipant").addEventListener("click", async () => {
+  if (
+   selectedRaffleNumber === null ||
+   !raffleParticipant(selectedRaffleNumber)
+  ) return;
+
+  adminRaffle.participants = adminRaffle.participants.filter(
+   item => Number(item.number) !== selectedRaffleNumber
+  );
+
+  try {
+   await saveRaffleState();
+   selectedRaffleNumber = null;
+   $("raffleParticipantName").value = "";
+   $("raffleParticipantPhone").value = "";
+   $("raffleSelectedTitle").textContent = "Cadastrar participante";
+   $("raffleParticipantHint").textContent = "Número liberado.";
+   renderRaffle();
+   notify("Número liberado.");
+  } catch (error) {
+   notify(error.message, true);
+  }
+ });
+
+ $("clearRaffleSelection").addEventListener("click", () => {
+  selectedRaffleNumber = null;
+  $("raffleParticipantName").value = "";
+  $("raffleParticipantPhone").value = "";
+  $("raffleSelectedTitle").textContent = "Cadastrar participante";
+  $("raffleParticipantHint").textContent = "Nenhum número selecionado.";
+  renderRaffle();
+ });
+
+ $("drawRaffleWinner").addEventListener("click", async () => {
+  if (!confirm("Realizar o sorteio agora? O resultado ficará registrado e não poderá ser alterado.")) return;
+
+  try {
+   const result = await api("/api/admin/raffle/draw", {
+    method: "POST",
+    body: "{}"
+   });
+
+   adminRaffle = result.raffle;
+   renderRaffle();
+   notify("Sorteio realizado!");
+  } catch (error) {
+   notify(error.message, true);
+  }
+ });
+
+ $("resetRaffle").addEventListener("click", async () => {
+  if (!confirm("Iniciar um novo sorteio? Isso apagará os participantes e o resultado anterior.")) return;
+
+  try {
+   const result = await api("/api/admin/raffle", {
+    method: "PUT",
+    body: JSON.stringify({ reset: true })
+   });
+
+   adminRaffle = result.raffle;
+   selectedRaffleNumber = null;
+   $("raffleParticipantName").value = "";
+   $("raffleParticipantPhone").value = "";
+   $("raffleSelectedTitle").textContent = "Cadastrar participante";
+   $("raffleParticipantHint").textContent = "Nenhum número selecionado.";
+   renderRaffle();
+   notify("Novo sorteio iniciado.");
+  } catch (error) {
+   notify(error.message, true);
+  }
+ });
+}
+
+initRaffleEvents();
 
 async function startApp(){
  await loadSite();

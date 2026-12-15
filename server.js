@@ -625,6 +625,109 @@ async function api(req, res, url) {
     return send(res, 200, { success: true, message: "Agendamento cancelado." });
   }
 
+
+  if (url.pathname === "/api/admin/raffle" && req.method === "GET") {
+    if (!authRequired(req, res)) return;
+    return send(res, 200, await db.getRaffle());
+  }
+
+  if (url.pathname === "/api/admin/raffle" && req.method === "PUT") {
+    if (!authRequired(req, res)) return;
+
+    const body = await readBody(req, 30000);
+    const current = await db.getRaffle();
+
+    if (body.reset === true) {
+      const resetRaffle = {
+        prize: String(current.prize || "").trim(),
+        participants: [],
+        winner: null,
+        updatedAt: new Date().toISOString()
+      };
+
+      await db.saveRaffle(resetRaffle);
+      return send(res, 200, { success: true, raffle: resetRaffle });
+    }
+
+    if (current.winner) {
+      return send(res, 409, {
+        error: "O sorteio já foi realizado. Inicie um novo sorteio para alterar os dados."
+      });
+    }
+
+    const prize = String(body.prize || "").trim().slice(0, 120);
+
+    if (prize.length < 2) {
+      return send(res, 400, { error: "Informe o prêmio do sorteio." });
+    }
+
+    if (!Array.isArray(body.participants)) {
+      return send(res, 400, { error: "Lista de participantes inválida." });
+    }
+
+    const seen = new Set();
+    const participants = [];
+
+    for (const entry of body.participants) {
+      const number = Number(entry.number);
+      const name = String(entry.name || "").trim().slice(0, 100);
+      const whatsapp = String(entry.whatsapp || "").replace(/\D/g, "").slice(0, 20);
+
+      if (!Number.isInteger(number) || number < 1 || number > 100 || seen.has(number)) {
+        return send(res, 400, { error: "Existe um número inválido ou repetido." });
+      }
+
+      if (name.length < 2 || whatsapp.length < 10) {
+        return send(res, 400, {
+          error: `Preencha nome e WhatsApp válidos para o número ${number}.`
+        });
+      }
+
+      seen.add(number);
+      participants.push({ number, name, whatsapp });
+    }
+
+    const raffle = {
+      prize,
+      participants: participants.sort((a, b) => a.number - b.number),
+      winner: null,
+      updatedAt: new Date().toISOString()
+    };
+
+    await db.saveRaffle(raffle);
+    return send(res, 200, { success: true, raffle });
+  }
+
+  if (url.pathname === "/api/admin/raffle/draw" && req.method === "POST") {
+    if (!authRequired(req, res)) return;
+
+    const raffle = await db.getRaffle();
+
+    if (raffle.winner) {
+      return send(res, 409, { error: "Este sorteio já possui um vencedor." });
+    }
+
+    if (!raffle.prize) {
+      return send(res, 400, { error: "Cadastre o prêmio antes de sortear." });
+    }
+
+    if (!Array.isArray(raffle.participants) || !raffle.participants.length) {
+      return send(res, 400, { error: "Cadastre pelo menos uma participante." });
+    }
+
+    const winner = raffle.participants[crypto.randomInt(raffle.participants.length)];
+
+    raffle.winner = {
+      ...winner,
+      drawnAt: new Date().toISOString()
+    };
+
+    raffle.updatedAt = raffle.winner.drawnAt;
+
+    await db.saveRaffle(raffle);
+    return send(res, 200, { success: true, raffle });
+  }
+
   if (url.pathname === "/api/admin/availability" && req.method === "GET") {
     if (!authRequired(req, res)) return;
     return send(res, 200, await readJSONFile(SCHEDULE, { dates: {} }));

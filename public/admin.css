@@ -655,3 +655,170 @@ button:focus:not(:focus-visible) {
 .admin-action.delete:hover{
  background:#fbe0e7;
 }
+
+
+/* Sistema de sorteio */
+.raffle-prize-row {
+ display:grid;
+ grid-template-columns:minmax(0,1fr) auto;
+ gap:14px;
+ align-items:end;
+}
+.raffle-prize-row .field label,
+.raffle-form-grid .field label {
+ display:block;
+ margin-bottom:8px;
+}
+.raffle-prize-row input,
+.raffle-form-grid input {
+ width:100%;
+ height:46px;
+ border-radius:7px;
+}
+.raffle-counter {
+ font-size:12px;
+ font-weight:700;
+ color:var(--muted);
+ white-space:nowrap;
+}
+.raffle-legend {
+ display:flex;
+ flex-wrap:wrap;
+ gap:16px;
+ margin:22px 0 14px;
+ font-size:11px;
+ color:var(--muted);
+}
+.raffle-legend span {
+ display:flex;
+ align-items:center;
+ gap:7px;
+}
+.raffle-dot {
+ width:10px;
+ height:10px;
+ border-radius:50%;
+ display:inline-block;
+}
+.raffle-dot.free {
+ background:#e8e8eb;
+ border:1px solid #c9c9ce;
+}
+.raffle-dot.taken {
+ background:#d9a0b5;
+}
+.raffle-dot.winner {
+ background:#d7a83e;
+}
+.raffle-grid {
+ display:grid;
+ grid-template-columns:repeat(10,minmax(0,1fr));
+ gap:8px;
+}
+.raffle-number {
+ min-width:0;
+ aspect-ratio:1;
+ border:1px solid #e4e0e2;
+ border-radius:7px;
+ background:#f5f4f5;
+ color:#555;
+ font-size:12px;
+ font-weight:700;
+ padding:0;
+}
+.raffle-number.taken {
+ background:#f4dce5;
+ border-color:#dba9bb;
+ color:#843d59;
+}
+.raffle-number.selected {
+ outline:2px solid var(--pink);
+ outline-offset:2px;
+}
+.raffle-number.winner {
+ background:#f7e7b7;
+ border-color:#c69b39;
+ color:#654b13;
+}
+.raffle-number:disabled {
+ opacity:1;
+ cursor:default;
+}
+.raffle-form-grid {
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:16px;
+}
+.raffle-actions {
+ display:flex;
+ flex-wrap:wrap;
+ gap:10px;
+ margin-top:18px;
+}
+.raffle-winner {
+ display:flex;
+ flex-direction:column;
+ align-items:flex-start;
+ gap:8px;
+ padding:20px;
+ margin:10px 0 18px;
+ border:1px solid #e7d6a8;
+ background:#fffaf0;
+ border-radius:8px;
+}
+.raffle-winner span {
+ font-size:11px;
+ font-weight:800;
+ color:#8a6720;
+}
+.raffle-winner strong {
+ font-size:22px;
+ color:var(--text);
+}
+.raffle-winner small {
+ color:var(--muted);
+}
+.raffle-winner b {
+ font-size:13px;
+}
+.raffle-winner.empty-state {
+ display:block;
+ background:#fafafa;
+ border-color:var(--line);
+ color:var(--muted);
+ font-size:13px;
+}
+.raffle-draw-panel #resetRaffle {
+ margin-top:4px;
+}
+.raffle-actions button:disabled,
+.raffle-prize-row button:disabled {
+ opacity:.5;
+ cursor:not-allowed;
+}
+@media(max-width:600px) {
+ .raffle-prize-row {
+  grid-template-columns:minmax(0,1fr);
+ }
+ .raffle-prize-row button {
+  width:100%;
+  min-height:44px;
+ }
+ .raffle-grid {
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:9px;
+ }
+ .raffle-number {
+  font-size:14px;
+ }
+ .raffle-form-grid {
+  grid-template-columns:minmax(0,1fr);
+ }
+ .raffle-actions {
+  flex-direction:column;
+ }
+ .raffle-actions button {
+  width:100%;
+  min-height:44px;
+ }
+}

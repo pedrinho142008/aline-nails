@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#21191c">
 <title>Painel administrativo</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="admin.css?v=20261215-excluir">
+<link rel="stylesheet" href="admin.css?v=20261215-sorteio">
 </head>
 <body>
 
@@ -38,6 +38,8 @@
     <button class="side-link" data-page="appointments"><span>▤</span> Agendamentos</button>
     <button class="side-link" data-page="availability"><span>▦</span> Disponibilidade</button>
     <button class="side-link" data-page="finance"><span>R$</span> Financeiro</button>
+    <div class="menu-label">EXTRAS</div>
+    <button class="side-link" data-page="raffle"><span>✦</span> Sorteio</button>
 
     <div class="menu-label">SALÃO</div>
     <button class="side-link" data-page="services"><span>✿</span> Serviços e preços</button>
@@ -449,10 +451,83 @@
         <div id="financeHistory" class="appointment-list"></div>
       </div>
     </section>
+
+    <section class="page" id="page-raffle">
+      <div class="panel raffle-panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Sistema de sorteio</h2>
+            <p>Escolha o prêmio e gerencie os 100 números.</p>
+          </div>
+          <span class="raffle-counter" id="raffleCounter">0/100 ocupados</span>
+        </div>
+
+        <div class="raffle-prize-row">
+          <div class="field">
+            <label for="rafflePrize">Prêmio escolhido por Aline</label>
+            <input id="rafflePrize" type="text" maxlength="120" placeholder="Ex.: Manutenção grátis">
+          </div>
+          <button class="primary" id="saveRafflePrize">SALVAR PRÊMIO</button>
+        </div>
+
+        <div class="raffle-legend">
+          <span><i class="raffle-dot free"></i> Disponível</span>
+          <span><i class="raffle-dot taken"></i> Ocupado</span>
+          <span><i class="raffle-dot winner"></i> Vencedor</span>
+        </div>
+
+        <div class="raffle-grid" id="raffleNumbers"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-heading">
+          <div>
+            <h2 id="raffleSelectedTitle">Cadastrar participante</h2>
+            <p>Selecione um número e informe os dados da participante.</p>
+          </div>
+        </div>
+
+        <div class="raffle-form-grid">
+          <div class="field">
+            <label for="raffleParticipantName">Nome</label>
+            <input id="raffleParticipantName" type="text" maxlength="100" placeholder="Nome da participante">
+          </div>
+          <div class="field">
+            <label for="raffleParticipantPhone">WhatsApp</label>
+            <input id="raffleParticipantPhone" type="tel" maxlength="20" placeholder="DDD + número">
+          </div>
+        </div>
+
+        <div class="raffle-actions">
+          <button class="primary" id="saveRaffleParticipant" disabled>CADASTRAR NÚMERO</button>
+          <button class="secondary" id="removeRaffleParticipant" disabled>LIBERAR NÚMERO</button>
+          <button class="secondary" id="clearRaffleSelection">CANCELAR SELEÇÃO</button>
+        </div>
+
+        <p class="schedule-tip" id="raffleParticipantHint">Nenhum número selecionado.</p>
+      </div>
+
+      <div class="panel raffle-draw-panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Realizar sorteio</h2>
+            <p>O vencedor será escolhido entre os números ocupados.</p>
+          </div>
+          <button class="primary" id="drawRaffleWinner">SORTEAR VENCEDOR</button>
+        </div>
+
+        <div id="raffleWinner" class="raffle-winner empty-state">
+          O resultado aparecerá aqui após o sorteio.
+        </div>
+
+        <button class="secondary" id="resetRaffle">INICIAR NOVO SORTEIO</button>
+      </div>
+    </section>
+
   </main>
 </div>
 
 <div class="toast" id="toast"></div>
-<script src="admin.js?v=20261215-excluir"></script>
+<script src="admin.js?v=20261215-sorteio"></script>
 </body>
 </html>

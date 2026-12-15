@@ -214,6 +214,35 @@ async function deleteAppointment(id) {
 }
 
 
+
+async function getRaffle() {
+  const rows = await request(
+    "site_content",
+    "?id=eq.raffle&select=content&limit=1"
+  );
+
+  return rows[0]?.content || {
+    prize: "",
+    participants: [],
+    winner: null,
+    updatedAt: null
+  };
+}
+
+async function saveRaffle(content) {
+  return request("site_content", "?on_conflict=id", {
+    method: "POST",
+    headers: {
+      Prefer: "resolution=merge-duplicates,return=minimal"
+    },
+    body: JSON.stringify([{
+      id: "raffle",
+      content,
+      updated_at: new Date().toISOString()
+    }])
+  });
+}
+
 async function uploadImage(filename, buffer, contentType) {
   const response = await fetch(
     `${BASE}/storage/v1/object/site-images/${encodeURIComponent(filename)}`,
@@ -241,6 +270,8 @@ async function uploadImage(filename, buffer, contentType) {
 module.exports = {
   getSite,
   saveSite,
+  getRaffle,
+  saveRaffle,
   getSchedule,
   saveSchedule,
   getAppointments,
