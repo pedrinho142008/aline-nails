@@ -1388,6 +1388,46 @@ $("addAvailableTime").addEventListener("click",()=>{
  renderSelectedTimes();
 });
 
+$("addFullDay").addEventListener("click",()=>{
+ const today=localDateString(new Date());
+
+ if(!selectedScheduleDate){
+  notify("Selecione um dia no calendário primeiro.",true);
+  return;
+ }
+
+ if(selectedScheduleDate<today){
+  notify("Não é possível cadastrar horários em datas passadas.",true);
+  return;
+ }
+
+ if(!adminSchedule.dates[selectedScheduleDate]){
+  adminSchedule.dates[selectedScheduleDate]=[];
+ }
+
+ const times=adminSchedule.dates[selectedScheduleDate];
+ let added=0;
+
+ for(let hour=8;hour<=20;hour++){
+  const time=String(hour).padStart(2,"0")+":00";
+
+  if(!times.includes(time)){
+   times.push(time);
+   added++;
+  }
+ }
+
+ times.sort();
+ renderAdminCalendar();
+ renderSelectedTimes();
+
+ if(added){
+  notify(`${added} horário(s) adicionados. Clique em SALVAR AGENDA.`);
+ }else{
+  notify("Este dia já possui todos os horários das 08h às 20h.");
+ }
+});
+
 $("selectedDateTimes").addEventListener("click",event=>{
  const button=event.target.closest("[data-remove-time]");
  if(!button)return;
