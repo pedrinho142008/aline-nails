@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#21191c">
 <title>Painel administrativo</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="admin.css?v=20261215-sorteio">
+<link rel="stylesheet" href="admin.css?v=20261216-agenda-calendario">
 </head>
 <body>
 
@@ -328,7 +328,37 @@
           </form>
         </div>
 
-        <div class="appointment-filters">
+
+    <div class="appointment-calendar-panel">
+      <div class="appointment-calendar-heading">
+        <span class="appointment-calendar-eyebrow">AGENDA DO SALÃO</span>
+        <h3>Calendário de agendamentos</h3>
+        <p>Selecione um dia para consultar os atendimentos.</p>
+      </div>
+      <div class="appointment-calendar-top">
+        <button type="button" class="appointment-month-button" id="appointmentCalendarPrevious" aria-label="Mês anterior">‹</button>
+        <strong id="appointmentCalendarMonth">Carregando...</strong>
+        <button type="button" class="appointment-month-button" id="appointmentCalendarNext" aria-label="Próximo mês">›</button>
+      </div>
+      <div class="appointment-calendar-weekdays">
+        <span>DOM</span><span>SEG</span><span>TER</span>
+        <span>QUA</span><span>QUI</span><span>SEX</span><span>SÁB</span>
+      </div>
+      <div class="appointment-calendar-days" id="appointmentCalendarDays"></div>
+      <div class="appointment-calendar-legend">
+        <span><i></i> Dia com agendamentos</span>
+        <span><i class="selected-dot"></i> Dia selecionado</span>
+      </div>
+      <div class="appointment-selected-date">
+        <div>
+          <span>ATENDIMENTOS DO DIA</span>
+          <strong id="appointmentSelectedDate">Hoje</strong>
+        </div>
+        <span id="appointmentSelectedCount">0 agendamentos</span>
+      </div>
+    </div>
+
+    <div class="appointment-filters">
           <button class="appointment-filter active" data-status-filter="all">Todos</button>
           <button class="appointment-filter" data-status-filter="pending">Pendentes</button>
           <button class="appointment-filter" data-status-filter="confirmed">Confirmados</button>
@@ -528,6 +558,6 @@
 </div>
 
 <div class="toast" id="toast"></div>
-<script src="admin.js?v=20261215-sorteio"></script>
+<script src="admin.js?v=20261216-agenda-calendario"></script>
 </body>
 </html>

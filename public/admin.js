@@ -10,6 +10,12 @@ let toastTimer;
 let financeMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
 let selectedFinanceDate=localDateString(new Date());
 let clearedAppointmentViews=new Set();
+let appointmentCalendarMonth=new Date(
+ new Date().getFullYear(),
+ new Date().getMonth(),
+ 1
+);
+let selectedAppointmentDate=localDateString(new Date());
 let financeViewCleared=false;
 
 
@@ -655,9 +661,106 @@ function appointmentWhatsAppUrl(item){
  return `https://wa.me/${phone}?text=${encodeURIComponent(appointmentWhatsAppMessage(item))}`;
 }
 
+
+function appointmentsMatchingCurrentFilter(){
+ let items=[...adminAppointments];
+
+ const normalizedStatus=item=>
+  String(item.status||"").trim().toLowerCase();
+
+ if(appointmentFilter==="pending" || appointmentFilter==="confirmed"){
+  items=items.filter(a=>normalizedStatus(a)===appointmentFilter);
+ }else if(appointmentFilter==="finished"){
+  items=items.filter(a=>["declined","cancelled","completed"].includes(normalizedStatus(a)));
+ }else if(appointmentFilter==="all"){
+  items=items.filter(a=>normalizedStatus(a)!=="completed");
+ }
+
+ return items.filter(a=>!a.archived);
+}
+
+function renderAppointmentCalendar(){
+ const container=$("appointmentCalendarDays");
+ const monthLabel=$("appointmentCalendarMonth");
+ if(!container || !monthLabel)return;
+
+ const year=appointmentCalendarMonth.getFullYear();
+ const month=appointmentCalendarMonth.getMonth();
+
+ monthLabel.textContent=appointmentCalendarMonth.toLocaleDateString(
+  "pt-BR",{month:"long",year:"numeric"}
+ );
+
+ const counts={};
+ appointmentsMatchingCurrentFilter().forEach(item=>{
+  if(item.date)counts[item.date]=(counts[item.date]||0)+1;
+ });
+
+ const firstDay=new Date(year,month,1).getDay();
+ const totalDays=new Date(year,month+1,0).getDate();
+ const today=localDateString(new Date());
+ const days=[];
+
+ for(let i=0;i<firstDay;i++){
+  days.push('<span class="appointment-calendar-empty"></span>');
+ }
+
+ for(let day=1;day<=totalDays;day++){
+  const date=localDateString(new Date(year,month,day));
+  const count=counts[date]||0;
+  const selected=date===selectedAppointmentDate;
+
+  days.push(`
+   <button type="button"
+    class="appointment-calendar-day ${count?"has-appointments":""} ${selected?"selected":""} ${date===today?"today":""}"
+    data-appointment-date="${date}"
+    aria-pressed="${selected}">
+    <span>${day}</span>
+    ${count?`<i>${count>99?"99+":count}</i>`:""}
+   </button>
+  `);
+ }
+
+ while(days.length%7!==0){
+  days.push('<span class="appointment-calendar-empty"></span>');
+ }
+
+ container.innerHTML=days.join("");
+
+ const label=$("appointmentSelectedDate");
+ const counter=$("appointmentSelectedCount");
+ const selectedItems=appointmentsMatchingCurrentFilter().filter(
+  item=>item.date===selectedAppointmentDate
+ );
+
+ if(label){
+  label.textContent=new Date(selectedAppointmentDate+"T12:00:00")
+   .toLocaleDateString("pt-BR",{
+    weekday:"long",day:"numeric",month:"long",year:"numeric"
+   });
+ }
+
+ if(counter){
+  counter.textContent=selectedItems.length===1
+   ?"1 agendamento"
+   :`${selectedItems.length} agendamentos`;
+ }
+}
+
+function selectAppointmentCalendarDate(date){
+ if(!date)return;
+ selectedAppointmentDate=date;
+
+ const [year,month]=date.split("-").map(Number);
+ appointmentCalendarMonth=new Date(year,month-1,1);
+
+ renderAdminAppointments();
+}
+
 function renderAdminAppointments(){
  const container=$("appointmentsList");
  if(!container)return;
+ renderAppointmentCalendar();
 
  let items=[...adminAppointments];
 
@@ -676,9 +779,10 @@ function renderAdminAppointments(){
   items=items.filter(a=>normalizedStatus(a)!=="completed");
  }
  items=items.filter(a=>!a.archived);
+ items=items.filter(a=>a.date===selectedAppointmentDate);
 
  if(!items.length){
-  container.innerHTML='<div class="empty-state">Nenhum agendamento nesta categoria.</div>';
+  container.innerHTML='<div class="empty-state">Nenhum agendamento encontrado neste dia e nesta categoria.</div>';
   return;
  }
 
@@ -1501,6 +1605,32 @@ document.addEventListener("click",event=>{
 
  changeAppointmentStatus(id,status);
 },true);
+
+
+$("appointmentCalendarDays").addEventListener("click",event=>{
+ const button=event.target.closest("[data-appointment-date]");
+ if(button)selectAppointmentCalendarDate(button.dataset.appointmentDate);
+});
+
+$("appointmentCalendarPrevious").addEventListener("click",()=>{
+ appointmentCalendarMonth=new Date(
+  appointmentCalendarMonth.getFullYear(),
+  appointmentCalendarMonth.getMonth()-1,
+  1
+ );
+ selectedAppointmentDate=localDateString(appointmentCalendarMonth);
+ renderAdminAppointments();
+});
+
+$("appointmentCalendarNext").addEventListener("click",()=>{
+ appointmentCalendarMonth=new Date(
+  appointmentCalendarMonth.getFullYear(),
+  appointmentCalendarMonth.getMonth()+1,
+  1
+ );
+ selectedAppointmentDate=localDateString(appointmentCalendarMonth);
+ renderAdminAppointments();
+});
 
 $("financeCalendarDays").addEventListener("click",event=>{
  const button=event.target.closest("[data-finance-date]");

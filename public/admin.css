@@ -822,3 +822,176 @@ button:focus:not(:focus-visible) {
   min-height:44px;
  }
 }
+
+
+/* Calendário mensal dos agendamentos */
+.appointment-calendar-panel{
+ background:#fff;
+ border:1px solid var(--line);
+ padding:22px;
+ margin-bottom:22px;
+ border-radius:12px;
+}
+.appointment-calendar-heading h3{
+ font-family:var(--serif);
+ font-size:20px;
+ font-weight:500;
+ margin:5px 0;
+}
+.appointment-calendar-heading p{
+ color:var(--muted);
+ font-size:11px;
+ margin:0;
+}
+.appointment-calendar-eyebrow{
+ color:var(--pink);
+ font-size:9px;
+ font-weight:800;
+ letter-spacing:1.5px;
+}
+.appointment-calendar-top{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ margin:22px 0 12px;
+}
+.appointment-calendar-top strong{
+ font-family:var(--serif);
+ font-size:17px;
+ font-weight:500;
+ text-transform:capitalize;
+}
+.appointment-month-button{
+ width:38px;
+ height:38px;
+ border:1px solid var(--line);
+ border-radius:8px;
+ background:#fff8fa;
+ color:var(--ink);
+ font-size:25px;
+ cursor:pointer;
+}
+.appointment-calendar-weekdays,
+.appointment-calendar-days{
+ display:grid;
+ grid-template-columns:repeat(7,minmax(0,1fr));
+ gap:7px;
+}
+.appointment-calendar-weekdays span{
+ text-align:center;
+ color:var(--muted);
+ font-size:9px;
+ font-weight:800;
+ padding:8px 0;
+}
+.appointment-calendar-day{
+ min-width:0;
+ min-height:55px;
+ border:1px solid transparent;
+ border-radius:9px;
+ background:#fff8fa;
+ color:var(--ink);
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:4px;
+ font-size:12px;
+ cursor:pointer;
+}
+.appointment-calendar-day:hover{border-color:var(--pink)}
+.appointment-calendar-day.today{border-color:#d99aaf}
+.appointment-calendar-day.has-appointments:not(.selected){
+ background:#f9e5ec;
+ color:#9d3e60;
+}
+.appointment-calendar-day.selected{
+ background:var(--pink);
+ color:#fff;
+}
+.appointment-calendar-day i{
+ min-width:15px;
+ height:15px;
+ padding:0 4px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ border-radius:20px;
+ background:var(--pink);
+ color:#fff;
+ font-size:8px;
+ font-style:normal;
+ font-weight:800;
+}
+.appointment-calendar-day.selected i{
+ background:#fff;
+ color:var(--pink);
+}
+.appointment-calendar-empty{min-height:55px}
+.appointment-calendar-legend{
+ display:flex;
+ justify-content:center;
+ flex-wrap:wrap;
+ gap:18px;
+ margin-top:15px;
+ color:var(--muted);
+ font-size:9px;
+}
+.appointment-calendar-legend span{
+ display:flex;
+ align-items:center;
+ gap:6px;
+}
+.appointment-calendar-legend i{
+ width:8px;
+ height:8px;
+ border-radius:50%;
+ background:#f0b6c8;
+}
+.appointment-calendar-legend i.selected-dot{background:var(--pink)}
+.appointment-selected-date{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ flex-wrap:wrap;
+ gap:12px;
+ border-top:1px solid var(--line);
+ margin-top:18px;
+ padding-top:16px;
+}
+.appointment-selected-date div{
+ display:flex;
+ flex-direction:column;
+ gap:5px;
+}
+.appointment-selected-date div span{
+ color:var(--muted);
+ font-size:8px;
+ font-weight:800;
+ letter-spacing:1px;
+}
+.appointment-selected-date strong{
+ font-size:13px;
+ font-weight:700;
+ text-transform:capitalize;
+}
+.appointment-selected-date>span{
+ color:var(--pink);
+ font-size:10px;
+ font-weight:800;
+}
+@media(max-width:600px){
+ .appointment-calendar-panel{padding:14px}
+ .appointment-calendar-weekdays,
+ .appointment-calendar-days{gap:4px}
+ .appointment-calendar-day,
+ .appointment-calendar-empty{min-height:44px}
+ .appointment-calendar-day{font-size:11px}
+ .appointment-calendar-day i{
+  min-width:13px;
+  height:13px;
+  font-size:7px;
+ }
+ .appointment-calendar-top{margin-top:17px}
+}
