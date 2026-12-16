@@ -995,3 +995,156 @@ button:focus:not(:focus-visible) {
  }
  .appointment-calendar-top{margin-top:17px}
 }
+
+
+/* Cards modernos de serviços */
+#servicesList{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:15px;
+}
+.service-admin-card{
+ min-width:0;
+ overflow:hidden;
+ display:flex;
+ flex-direction:column;
+ background:#fff;
+ border:1px solid #eee3e7;
+ border-radius:13px;
+ transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
+}
+.service-admin-card:hover{
+ transform:translateY(-2px);
+ border-color:#e8bdcb;
+ box-shadow:0 10px 28px #5d243510;
+}
+.service-admin-image{
+ height:145px;
+ position:relative;
+ display:grid;
+ place-items:center;
+ overflow:hidden;
+ background:linear-gradient(135deg,#f9e8ee,#fdf7f9);
+}
+.service-admin-image img{
+ width:100%;
+ height:100%;
+ object-fit:cover;
+ display:block;
+}
+.service-admin-image>span:not(.service-admin-status){
+ font-size:42px;
+ color:#d35d83;
+}
+.service-admin-status{
+ position:absolute;
+ top:11px;
+ right:11px;
+ padding:6px 10px;
+ border-radius:30px;
+ font-size:9px;
+ font-weight:800;
+ letter-spacing:.4px;
+ background:#fff;
+ box-shadow:0 2px 8px #00000012;
+}
+.service-admin-status.is-active{color:#347b58}
+.service-admin-status.is-hidden{color:#a16a37}
+.service-admin-content{padding:15px}
+.service-admin-heading{
+ display:flex;
+ align-items:flex-start;
+ justify-content:space-between;
+ gap:10px;
+}
+.service-admin-heading>div{min-width:0}
+.service-admin-label{
+ display:block;
+ color:var(--muted);
+ font-size:8px;
+ letter-spacing:1.2px;
+ font-weight:800;
+ margin-bottom:5px;
+}
+.service-admin-heading strong{
+ display:block;
+ font-size:13px;
+ line-height:1.4;
+ overflow-wrap:anywhere;
+}
+.service-admin-heading>b{
+ flex-shrink:0;
+ color:var(--pink);
+ font-family:var(--serif);
+ font-size:17px;
+}
+.service-admin-content>p{
+ min-height:34px;
+ margin:9px 0 13px;
+ color:var(--muted);
+ font-size:10px;
+ line-height:1.6;
+}
+.service-admin-footer{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:8px;
+ padding-top:11px;
+ border-top:1px solid #f1e9ec;
+}
+.service-admin-footer>small{
+ color:var(--muted);
+ font-size:9px;
+}
+.service-admin-card .item-actions{
+ gap:6px;
+}
+.service-admin-card .item-actions button{
+ border-radius:6px;
+ padding:8px 10px;
+ font-size:8px;
+ font-weight:800;
+}
+.service-admin-card .item-actions button:last-child:hover{
+ color:#bd465c;
+ border-color:#bd465c;
+}
+#serviceEditor{
+ border-radius:13px;
+ border-color:#ead8df;
+ box-shadow:0 8px 30px #5d243508;
+}
+#serviceEditor h2{
+ margin-bottom:5px;
+}
+#serviceEditor .form-grid{
+ margin-top:20px;
+}
+#serviceEditor .field input,
+#serviceEditor .field textarea,
+#serviceEditor .field select{
+ border-radius:7px;
+}
+#serviceEditor .editor-actions{
+ padding-top:15px;
+ border-top:1px solid var(--line);
+}
+@media(max-width:800px){
+ #servicesList{grid-template-columns:1fr}
+ .service-admin-card{flex-direction:row;align-items:stretch}
+ .service-admin-image{width:105px;min-width:105px;height:auto;min-height:155px}
+ .service-admin-content{flex:1;padding:12px;min-width:0}
+ .service-admin-heading{flex-direction:column;gap:5px}
+ .service-admin-heading>b{font-size:16px}
+ .service-admin-content>p{min-height:0;margin:7px 0 10px}
+ .service-admin-footer{align-items:flex-start;flex-direction:column}
+ .service-admin-card .item-actions{width:100%}
+ .service-admin-card .item-actions button{flex:1}
+}
+@media(max-width:380px){
+ .service-admin-image{width:78px;min-width:78px}
+ .service-admin-content{padding:9px}
+ .service-admin-heading strong{font-size:11px}
+ .service-admin-card .item-actions button{padding:7px 5px;font-size:7px}
+}

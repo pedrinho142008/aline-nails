@@ -248,18 +248,31 @@ function renderStats(){
 
 function renderServices(){
  $("servicesList").innerHTML=site.services.map(s=>`
-  <div class="managed-item">
-   <img src="${escapeHTML(s.image)}" alt="">
-   <div class="managed-item-info">
-    <strong>${escapeHTML(s.name)}</strong>
-    <small>R$ ${escapeHTML(s.price)} · ${escapeHTML(s.duration||"")}</small>
-    <small>${s.active===false?"Oculto":"Publicado"}</small>
+  <article class="service-admin-card">
+   <div class="service-admin-image">
+    ${s.image ? `<img src="${escapeHTML(s.image)}" alt="${escapeHTML(s.name)}">` : '<span>✿</span>'}
+    <span class="service-admin-status ${s.active===false?"is-hidden":"is-active"}">
+     ${s.active===false?"Oculto":"Publicado"}
+    </span>
    </div>
-   <div class="item-actions">
-    <button data-edit-service="${escapeHTML(s.id)}">EDITAR</button>
-    <button data-delete-service="${escapeHTML(s.id)}">EXCLUIR</button>
+   <div class="service-admin-content">
+    <div class="service-admin-heading">
+     <div>
+      <span class="service-admin-label">SERVIÇO</span>
+      <strong>${escapeHTML(s.name)}</strong>
+     </div>
+     <b>R$ ${escapeHTML(s.price||"0,00")}</b>
+    </div>
+    <p>${escapeHTML(s.description||"Sem descrição cadastrada.")}</p>
+    <div class="service-admin-footer">
+     <small>◷ ${escapeHTML(s.duration||"A combinar")}</small>
+     <div class="item-actions">
+      <button type="button" data-edit-service="${escapeHTML(s.id)}">EDITAR</button>
+      <button type="button" data-delete-service="${escapeHTML(s.id)}">EXCLUIR</button>
+     </div>
+    </div>
    </div>
-  </div>
+  </article>
  `).join("");
 
  document.querySelectorAll("[data-edit-service]").forEach(btn=>{
@@ -296,13 +309,13 @@ function newService(){
  $("serviceEditor").scrollIntoView({behavior:"smooth"});
 }
 
-function saveService(){
+async function saveService(){
  const id=$("serviceId").value||crypto.randomUUID();
  const item={
   id,
   name:$("serviceName").value.trim(),
   price:$("servicePrice").value.trim(),
-  duration:$("serviceDuration").value.trim(),
+  duration:$("serviceDuration").value.trim()||"A combinar",
   description:$("serviceDescription").value.trim(),
   image:$("serviceImage").value.trim(),
   active:$("serviceActive").value==="true"
@@ -313,22 +326,51 @@ function saveService(){
   return;
  }
 
+ const previous=JSON.parse(JSON.stringify(site.services||[]));
  const index=site.services.findIndex(s=>s.id===id);
+
  if(index>=0)site.services[index]=item;
  else site.services.push(item);
 
- renderServices();
- renderStats();
- $("serviceEditor").hidden=true;
- notify("Serviço atualizado. Clique em salvar alterações para publicar.");
+ try{
+  await api("/api/content",{
+   method:"PUT",
+   body:JSON.stringify(site)
+  });
+
+  renderServices();
+  renderStats();
+  $("serviceEditor").hidden=true;
+  notify("Serviço salvo e publicado na página inicial!");
+ }catch(error){
+  site.services=previous;
+  renderServices();
+  renderStats();
+  notify("Não foi possível publicar: "+error.message,true);
+ }
 }
 
-function deleteService(id){
+async function deleteService(id){
  if(!confirm("Deseja excluir este serviço?"))return;
+
+ const previous=JSON.parse(JSON.stringify(site.services||[]));
  site.services=site.services.filter(s=>s.id!==id);
- renderServices();
- renderStats();
- notify("Serviço removido. Salve as alterações para publicar.");
+
+ try{
+  await api("/api/content",{
+   method:"PUT",
+   body:JSON.stringify(site)
+  });
+
+  renderServices();
+  renderStats();
+  notify("Serviço excluído e alterações publicadas.");
+ }catch(error){
+  site.services=previous;
+  renderServices();
+  renderStats();
+  notify("Não foi possível excluir: "+error.message,true);
+ }
 }
 
 function renderGallery(){
@@ -2097,8 +2139,45 @@ function initRaffleEvents() {
 
 initRaffleEvents();
 
+async function ensureFiberMaintenanceService(){
+ const exists=site.services.some(s=>
+  s.id==="manutencao-fibra" ||
+  String(s.name||"").trim().toLocaleLowerCase("pt-BR")==="manutenção de fibra"
+ );
+
+ if(exists)return;
+
+ const reference=site.services.find(s=>s.id==="s5")||site.services[0]||{};
+ const item={
+  id:"manutencao-fibra",
+  name:"Manutenção de fibra",
+  description:"Manutenção e cuidado para suas unhas de fibra.",
+  price:"60,00",
+  duration:"A combinar",
+  image:reference.image||"",
+  active:true
+ };
+
+ site.services.push(item);
+
+ try{
+  await api("/api/content",{
+   method:"PUT",
+   body:JSON.stringify(site)
+  });
+ }catch(error){
+  site.services=site.services.filter(s=>s.id!=="manutencao-fibra");
+  throw error;
+ }
+}
+
 async function startApp(){
  await loadSite();
+ try{
+  await ensureFiberMaintenanceService();
+ }catch(error){
+  notify("Não foi possível publicar a manutenção de fibra: "+error.message,true);
+ }
  await loadAdminAppointments();
  await loadAdminSchedule();
 
